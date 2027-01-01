@@ -1,51 +1,18 @@
+import socket
 import os
-import asyncio
-import time
-from fastapi import FastAPI,Request
+from fastapi import FastAPI
+
 app = FastAPI()
 
-@app.get("/")
-def root():
-    return {"message":"hello"}
+INSTANCE_ID = os.getenv("INSTANCE_ID", socket.gethostname())
+counter = 0
 
-@app.get("/info")
-def info(request:Request):
-    return {
-        "pid": os.getpid(),                  # server process
-        "client_ip": request.client.host,
-        "client_port": request.client.port,  # temporary port chosen by the OS
-        "user_agent": request.headers.get("user-agent"),
-    }
+@app.get("/counter")
+async def read_counter():
+    return {"instance": INSTANCE_ID, "count": counter}
 
-def burn_cpu():
-    return sum(i * i for i in range(5_000_000))
-
-@app.get("/io/blocking")
-async def io_blocking():
-    time.sleep(1)
-    return {"pid" : os.getpid()}
-
-@app.get("/io/sync")
-def io_sync():
-    time.sleep(1)            
-    return {"pid": os.getpid()}
-
-@app.get("/io/async")
-async def io_async():
-    await asyncio.sleep(1)   
-    return {"pid": os.getpid()}
-
-@app.get("/cpu/sync")
-def cpu_sync():
-    burn_cpu()
-    return {"pid": os.getpid()}
-
-@app.get("/cpu/async")
-async def cpu_async():
-    burn_cpu()               
-    return {"pid": os.getpid()}
-
-@app.get("/work")
-def work():
-    sum(i*i for i in range(200_000))
-    return {"pid" : os.getpid()}
+@app.post("/counter")
+async def increment():
+    global counter
+    counter += 1
+    return {"instance": INSTANCE_ID, "count": counter}

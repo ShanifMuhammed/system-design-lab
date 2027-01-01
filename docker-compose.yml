@@ -1,0 +1,21 @@
+x-api: &api
+  build: ./services/api
+  image: lab-api:0.6
+  cpus: 0.5
+  mem_limit: 256m
+
+services:
+  api1: 
+    <<: *api
+    environment: { INSTANCE_ID: api1 }
+    ports: ["127.0.0.1:8001:8000"]
+  api2:
+    <<: *api
+    environment: { INSTANCE_ID: api2 }
+    ports: ["127.0.0.1:8002:8000"]
+  api3:
+    <<: *api
+    environment: { INSTANCE_ID: api3 }
+    ports: ["127.0.0.1:8003:8000"]
+
+  
